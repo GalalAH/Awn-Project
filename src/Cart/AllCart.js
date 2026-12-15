@@ -1,7 +1,6 @@
 import React from 'react'
-import { CartProvider, useCart } from 'react-use-cart'
+import { CartProvider } from 'react-use-cart'
 function Cart() {
-    const {items,updateItemQuantity,totalItems,cartTotal,removeItem,emptyCart,isEmpty,totalUniqueItems} = useCart()
     return (
         <div>
             {/* loop items (map) */}

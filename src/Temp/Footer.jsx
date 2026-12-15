@@ -36,23 +36,6 @@ function Footer() {
                 simple, secure, and meaningful, ensuring every contribution
                 helps create a real impact where it's needed most.
               </p>
-              <div className="footer-social mt-3">
-                <a href="#" aria-label="Facebook">
-                  <i className="bi bi-facebook" />
-                </a>
-                <a href="#" aria-label="Twitter / X">
-                  <i className="bi bi-twitter-x" />
-                </a>
-                <a href="#" aria-label="Instagram">
-                  <i className="bi bi-instagram" />
-                </a>
-                <a href="#" aria-label="LinkedIn">
-                  <i className="bi bi-linkedin" />
-                </a>
-                <a href="#" aria-label="YouTube">
-                  <i className="bi bi-youtube" />
-                </a>
-              </div>
             </div>
             <div className="col-md-6 col-lg-6">
               <h6>Get In Touch</h6>
@@ -96,11 +79,6 @@ function Footer() {
             <div>
               <div>
                 © 2026 Awn Foundation
-                <a
-                  href="https://www.templatemonster.com/authors/k29solutions/"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                ></a>
               </div>
               <div className="footer-bottom-links mt-2">
                 <a href="privacy-policy.html">Privacy Policy</a>
