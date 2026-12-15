@@ -8,12 +8,15 @@ import AboutPage from './About/AboutPage';
 import VolunteersPage from './Volunteers/VolunteersPage';
 import ContactPage from './Contact/ContactPage';
 import HowItWorksPage from './How it Works/HowItWorksPage';
-import RegisterationPage from './Registeration/RegisterationPage';
+import RegisterationPage, { Protected } from './Registeration/RegisterationPage';
 
 const router = createBrowserRouter(
     [
-        { path: "/donations", element: <DonationsPage /> },
-        { path: "/dashboard", element: <Dashboard /> },
+        { path: "/donations", element: <Protected><DonationsPage /></Protected> },
+        { path: "/dashboard", element: <Protected><Dashboard /></Protected> },
+        { path: '/admin/dashboard', element: <Protected admin><Dashboard admin /></Protected> },
+        { path: '/login', element: <RegisterationPage key="login" /> },
+        { path: '/register', element: <RegisterationPage key="register" /> },
         {
             path: "/",
             element: <App />

@@ -1,12 +1,15 @@
 import React from "react";
 import { NavLink } from "react-router";
 
+import { currentUser, home, logout } from '../session'
+
 function Navbar() {
+  const user = currentUser()
   return (
     <div>
       <nav className="navbar navbar-expand-lg navbar-hw" id="mainNav">
         <div className="container">
-          <a className="hw-logo" href="#home">
+          <a className="hw-logo" href="/">
             <span className="hw-logo-mark">
               <i className="bi bi-heart-fill" />
             </span>
@@ -49,18 +52,12 @@ function Navbar() {
                 </NavLink>
               </li>
             </ul>
-            <NavLink
-              to="/registeration"
-              className="btn-hw-primary d-none d-lg-inline-flex mx-3" style={{background:"white",color:"black"}}
-            >
-              Login 
-            </NavLink>
-            <NavLink
-              to="/dashboard"
-              className="btn-hw-primary d-inline-flex" 
-            >
-              Dashboard <i className="bi bi-arrow-right" />
-            </NavLink>
+            {user ? <>
+              <NavLink className="btn-hw-primary d-inline-flex" to={home(user)}>
+                {user.admin ? 'Admin' : 'Dashboard'}
+              </NavLink>
+              <button className="btn mx-2" onClick={logout}>Logout</button>
+            </> : <NavLink className="btn-hw-primary d-inline-flex" to="/login">Login</NavLink>}
           </div>
         </div>
       </nav>
