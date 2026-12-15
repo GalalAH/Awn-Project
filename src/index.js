@@ -1,3 +1,4 @@
+import Profile from './Profile'
 import DonationsPage, { Dashboard } from './Donations/DonationsPage';
 import ReactDOM from 'react-dom/client';
 import App from './App';
@@ -12,6 +13,7 @@ import RegisterationPage, { Protected } from './Registeration/RegisterationPage'
 
 const router = createBrowserRouter(
     [
+        { path: "/profile", element: <Protected><Profile /></Protected> },
         { path: "/donations", element: <Protected><DonationsPage /></Protected> },
         { path: "/dashboard", element: <Protected><Dashboard /></Protected> },
         { path: '/admin/dashboard', element: <Protected admin><Dashboard admin /></Protected> },

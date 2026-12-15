@@ -51,6 +51,7 @@ function Navbar() {
                   Contact
                 </NavLink>
               </li>
+              {user && <li className="nav-item"><NavLink className="nav-link" to="/profile">Profile</NavLink></li>}
             </ul>
             {user ? <>
               <NavLink className="btn-hw-primary d-inline-flex" to={home(user)}>

@@ -1,6 +1,7 @@
 import { currentUser, home } from '../session'
 import React, { useState } from 'react'
-import { Link, useNavigate } from 'react-router'
+import { readProfile } from '../Profile'
+import { Link, Navigate, useNavigate } from 'react-router'
 import Navbar from '../Temp/Navbar'
 import './donations.css'
 
@@ -38,15 +39,19 @@ export default function DonationsPage() {
   const navigate = useNavigate()
   const [error, setError] = useState('')
 
+  const profile = readProfile()
+  if (!profile) return <Navigate replace to="/profile" state={{ from: '/donations' }} />
+
   function submit(event) {
     event.preventDefault()
     const data = Object.fromEntries(new FormData(event.currentTarget))
     for (const field of Object.keys(data)) data[field] = data[field].trim()
-    if (!data.title || !data.donor || !data.area || !data.quantity || /^0+($|\s)/.test(data.quantity))
+    if (!data.title || !data.quantity || /^0+($|\s)/.test(data.quantity))
       return setError('أكمل البيانات وأدخل كمية أكبر من صفر.')
     if (data.expiry < today()) return setError('انتهت صلاحية الطعام.')
     try {
-      const donation = { ...data, owner: currentUser().email, id: crypto.randomUUID(), status: 'pending' }
+      const donation = { ...data, donor: profile.place, area: profile.address,
+        phone: profile.phone, owner: currentUser().email, id: crypto.randomUUID(), status: 'pending' }
       localStorage.setItem(key, JSON.stringify([donation, ...readDonations()]))
     } catch {
       return setError('تعذّر حفظ التبرع. تحقق من إعدادات التخزين في المتصفح.')
@@ -64,15 +69,7 @@ export default function DonationsPage() {
           <option key={food}>{food}</option>)}
       </select></label>
       <label>الكمية<input required name="quantity" maxLength={50} placeholder="مثال: 20 وجبة" /></label>
-      <label>المنطقة<input required name="area" list="areas" maxLength={80} placeholder="مدينة نصر" /></label>
-      <datalist id="areas">
-        {['مدينة نصر', 'مصر الجديدة', 'المعادي', 'الدقي', 'الجيزة', 'التجمع الخامس'].map(area =>
-          <option key={area} value={area} />)}
-      </datalist>
       <label>صالح حتى<input required dir="ltr" type="date" name="expiry" min={today()} /></label>
-      <label>اسم المتبرع<input required name="donor" autoComplete="name" maxLength={80} /></label>
-      <label>رقم الموبايل<input required dir="ltr" type="tel" name="phone" autoComplete="tel"
-        pattern="01[0-9]{9}" title="أدخل 11 رقمًا تبدأ بـ 01" placeholder="01xxxxxxxxx" /></label>
       <label>وصف (اختياري)<textarea rows="3" name="description" maxLength={600} /></label>
       {error && <p role="alert">{error}</p>}
       <button>إضافة التبرع</button>
@@ -106,6 +103,7 @@ export function Dashboard({ admin = false }) {
   return <Page>
     <header>
       <h1>{admin ? 'إدارة جميع التبرعات' : 'تبرعاتي'}</h1>
+      <Link to="/profile">ملفي الشخصي</Link>
       <Link className="add-food" to="/donations">+ إضافة تبرع جديد</Link>
     </header>
     <div className="food-filters">
