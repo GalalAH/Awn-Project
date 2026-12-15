@@ -23,7 +23,6 @@ function Page({ children }) {
   return <div className="awn-food">
     <Navbar />
     <main dir="rtl" lang="ar">
-      <div className="storage-note"><bdi>{currentUser().email}</bdi></div>
       {children}
       <p className="storage-note">تُحفظ التبرعات وبيانات التواصل في هذا المتصفح فقط، ويمكن لأي شخص يستخدمه الاطلاع عليها.</p>
     </main>
@@ -103,7 +102,6 @@ export function Dashboard({ admin = false }) {
   return <Page>
     <header>
       <h1>{admin ? 'إدارة جميع التبرعات' : 'تبرعاتي'}</h1>
-      <Link to="/profile">ملفي الشخصي</Link>
       <Link className="add-food" to="/donations">+ إضافة تبرع جديد</Link>
     </header>
     <div className="food-filters">

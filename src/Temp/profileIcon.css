@@ -1,0 +1,40 @@
+.navbar-hw .profile-icon {
+  position: relative;
+  flex: 0 0 44px;
+  height: 44px;
+  color: #186341;
+  background: #e6f5ed;
+  border: 1px solid #bbdfcd;
+}
+.navbar-hw .profile-icon:is(:hover, :focus-visible, .active) {
+  color: white;
+  background: #186341;
+}
+.profile-icon:focus-visible { outline: 3px solid #60b88d; outline-offset: 3px; }
+.profile-icon [role="tooltip"] {
+  position: absolute;
+  right: 0;
+  top: calc(100% + 10px);
+  width: max-content;
+  max-width: min(320px, 68vw);
+  overflow-wrap: anywhere;
+  padding: 9px 14px;
+  border-radius: 9px;
+  background: #172f29;
+  color: white;
+  font: 500 14px/1.5 system-ui, sans-serif;
+  box-shadow: 0 5px 16px #142f2926;
+  visibility: hidden;
+}
+.profile-icon [role="tooltip"]::before {
+  content: "";
+  position: absolute;
+  right: 15px;
+  bottom: 100%;
+  border: 6px solid transparent;
+  border-bottom-color: #172f29;
+}
+.profile-icon:focus-visible [role="tooltip"] { visibility: visible; }
+@media (hover: hover) {
+  .profile-icon:hover [role="tooltip"] { visibility: visible; }
+}
