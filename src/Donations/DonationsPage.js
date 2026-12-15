@@ -22,7 +22,7 @@ function Page({ children }) {
   return <div className="awn-food">
     <Navbar />
     <main dir="rtl" lang="ar">
-      <div className="storage-note"><bdi>{currentUser().email}</bdi> · حساب تجريبي</div>
+      <div className="storage-note"><bdi>{currentUser().email}</bdi></div>
       {children}
       <p className="storage-note">تُحفظ التبرعات وبيانات التواصل في هذا المتصفح فقط، ويمكن لأي شخص يستخدمه الاطلاع عليها.</p>
     </main>
