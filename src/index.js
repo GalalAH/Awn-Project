@@ -1,3 +1,4 @@
+import DonationsPage, { Dashboard } from './Donations/DonationsPage';
 import ReactDOM from 'react-dom/client';
 import App from './App';
 import { createBrowserRouter, RouterProvider } from 'react-router';
@@ -11,6 +12,8 @@ import RegisterationPage from './Registeration/RegisterationPage';
 
 const router = createBrowserRouter(
     [
+        { path: "/donations", element: <DonationsPage /> },
+        { path: "/dashboard", element: <Dashboard /> },
         {
             path: "/",
             element: <App />

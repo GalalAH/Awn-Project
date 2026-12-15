@@ -56,10 +56,10 @@ function Navbar() {
               Login 
             </NavLink>
             <NavLink
-              to="/donations"
-              className="btn-hw-primary d-none d-lg-inline-flex" 
+              to="/dashboard"
+              className="btn-hw-primary d-inline-flex" 
             >
-              Join Us <i className="bi bi-arrow-right" />
+              Dashboard <i className="bi bi-arrow-right" />
             </NavLink>
           </div>
         </div>

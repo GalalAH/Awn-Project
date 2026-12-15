@@ -1,0 +1,59 @@
+.awn-food { background: #f5f8f7; min-height: 100vh; }
+.awn-food .navbar-hw { background: white; }
+.awn-food main {
+  width: min(92%, 820px);
+  margin: auto;
+  padding: 120px 0 48px;
+  font: 16px/1.55 system-ui, sans-serif;
+  color: #192d46;
+  overflow-wrap: anywhere;
+}
+.awn-food :is(form, article) {
+  background: white;
+  padding: 20px;
+  border: 1px solid #dfe6ed;
+  border-radius: 14px;
+  margin: 16px auto;
+}
+.awn-food form { max-width: 560px; }
+.awn-food h1 { font: bold clamp(25px, 5vw, 31px)/1.45 system-ui; margin: 12px 0; }
+.awn-food h2 { font: bold 21px/1.5 system-ui; margin: 0; }
+.awn-food label { display: block; margin: 0 0 14px; font-weight: 500; }
+.awn-food main :is(input, textarea, select) {
+  display: block;
+  width: 100%;
+  margin-top: 4px;
+  border: 1px solid #dce3ec;
+  background: white;
+  color: #11243b;
+  border-radius: 8px;
+  padding: 8px 10px;
+  min-height: 42px;
+  font: inherit;
+}
+.awn-food main :focus-visible { outline: 3px solid #58ac83; outline-offset: 2px; }
+.awn-food form a { color: #206c38; }
+.awn-food main button, .awn-food .add-food {
+  background: #297c32;
+  color: white;
+  border: 0;
+  border-radius: 8px;
+  padding: 9px 18px;
+  text-decoration: none;
+}
+.awn-food main button:hover, .awn-food .add-food:hover { background: #195e27; }
+.awn-food main header, .food-filters {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-bottom: 16px;
+}
+.awn-food main header { justify-content: space-between; }
+.awn-food main button[aria-pressed=false] { background: #e3ede7; color: #24533a; }
+.awn-food article select { width: auto; border: none; margin: 0; }
+.awn-food select.pending { color: #814800; background: #fff1cf; }
+.awn-food select.pickedup { color: #146039; background: #ddf6e8; }
+.awn-food article p { margin: 6px 0 0; white-space: pre-line; }
+.awn-food .storage-note { text-align: center; font-size: 14px; color: #526574; }
+.awn-food :is([role=alert], .expired) { color: #a12521; }
