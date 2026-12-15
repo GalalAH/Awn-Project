@@ -1,8 +1,17 @@
-import React from 'react'
+import React, { useState } from 'react'
+import MapPicker, { mapLink } from '../MapPicker'
 import Navbar from '../Temp/Navbar'
 import Footer from '../Temp/Footer'
 
 function ContactPage() {
+    const [point, setPoint] = useState('')
+    const [message, setMessage] = useState('')
+
+    function selectPoint(next) {
+        const base = point ? message.replace(mapLink(point), '').trimEnd() : message
+        setMessage(next ? [base, mapLink(next)].filter(Boolean).join('\n') : base)
+        setPoint(next)
+    }
     return (
         <div>
             <Navbar />
@@ -27,11 +36,11 @@ function ContactPage() {
                                 <span className="ic"><i className="bi bi-telephone-fill" /></span>
                                 <div><strong>Call Us</strong><div className="text-muted small">+(20) 1211667744</div></div>
                             </div>
-                            <div className="map-placeholder"><i className="bi bi-pin-map-fill me-2" /> Map Embed Placeholder</div>
+                            <MapPicker value={point} onChange={selectPoint} />
                         </div>
                         <div className="col-lg-7">
                             <div className="contact-card">
-                                <form id="contactForm" noValidate>
+                                <form id="contactForm" onReset={() => { setPoint(''); setMessage('') }} noValidate>
                                     <div className="row g-3">
                                         <div className="col-md-6">
                                             <label className="form-label small fw-semibold" htmlFor="cf-name">Full Name</label>
@@ -47,7 +56,7 @@ function ContactPage() {
                                         </div>
                                         <div className="col-12">
                                             <label className="form-label small fw-semibold" htmlFor="cf-message">Message</label>
-                                            <textarea className="form-control form-control-hw" id="cf-message" rows={4} placeholder="Tell us more…" required defaultValue={""} />
+                                            <textarea className="form-control form-control-hw" id="cf-message" value={message} onChange={event => setMessage(event.target.value)} rows={4} placeholder="Tell us more…" required defaultValue={""} />
                                         </div>
                                         <div className="col-12">
                                             <button type="submit" className="btn-hw-primary w-100 justify-content-center">Send Message <i className="bi bi-send" /></button>
