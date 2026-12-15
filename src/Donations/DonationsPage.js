@@ -1,3 +1,4 @@
+import { mapLink } from '../MapPicker'
 import { currentUser, home } from '../session'
 import React, { useState } from 'react'
 import { readProfile } from '../Profile'
@@ -50,7 +51,7 @@ export default function DonationsPage() {
     if (data.expiry < today()) return setError('انتهت صلاحية الطعام.')
     try {
       const donation = { ...data, donor: profile.place, area: profile.address,
-        phone: profile.phone, owner: currentUser().email, id: crypto.randomUUID(), status: 'pending' }
+        phone: profile.phone, point: profile.point, owner: currentUser().email, id: crypto.randomUUID(), status: 'pending' }
       localStorage.setItem(key, JSON.stringify([donation, ...readDonations()]))
     } catch {
       return setError('تعذّر حفظ التبرع. تحقق من إعدادات التخزين في المتصفح.')
@@ -127,6 +128,7 @@ export function Dashboard({ admin = false }) {
         {item.expiry < today() ? 'انتهت الصلاحية في' : 'صالح حتى'} <bdi>{item.expiry}</bdi>
       </p>
       <p>{item.donor} · <bdi>{item.phone}</bdi></p>
+      {item.point && <a href={mapLink(item.point)} target="_blank" rel="noreferrer">عرض موقع الاستلام</a>}
       {item.description && <p>{item.description}</p>}
     </article>)}
   </Page>

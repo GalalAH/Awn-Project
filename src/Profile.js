@@ -1,3 +1,4 @@
+import MapPicker from './MapPicker'
 import React, { useState } from 'react'
 import { Link, useLocation, useNavigate } from 'react-router'
 import { currentUser, home } from './session'
@@ -37,6 +38,7 @@ export default function Profile() {
   const navigate = useNavigate()
   const donating = useLocation().state?.from === '/donations'
   const [profile, setProfile] = useState(readProfile)
+  const [point, setPoint] = useState(profile?.point || '')
   const [errors, setErrors] = useState({})
   const [saved, setSaved] = useState(false)
 
@@ -46,6 +48,7 @@ export default function Profile() {
     const data = Object.fromEntries(new FormData(form))
     for (const name of Object.keys(data)) data[name] = data[name].trim()
     data.phone = data.phone.replace(/[٠-٩]/g, digit => digit.charCodeAt(0) - 1632).replace(/[ -]/g, '')
+    data.point = point
     const issues = validate(data)
     setErrors(issues)
     const first = Object.keys(issues)[0]
@@ -78,6 +81,7 @@ export default function Profile() {
             aria-invalid={!!errors[field.name]} aria-describedby={field.name + '-error'} />
           <div className="field-error" id={field.name + '-error'} aria-live="polite">{errors[field.name]}</div>
         </React.Fragment>)}
+        <MapPicker arabic value={point} onChange={value => { setPoint(value); setSaved(false) }} />
         {errors.storage && <p role="alert">{errors.storage}</p>}
         {saved && <p role="status">تم حفظ بياناتك.</p>}
         <button>{donating ? 'حفظ ومتابعة' : 'حفظ البيانات'}</button>
