@@ -57,3 +57,16 @@
 .awn-food article p { margin: 6px 0 0; white-space: pre-line; }
 .awn-food .storage-note { text-align: center; font-size: 14px; color: #526574; }
 .awn-food :is([role=alert], .expired) { color: #a12521; }
+
+.awn-food form label[for] { margin-bottom: 4px; }
+.awn-food main input[aria-invalid="true"] {
+  border-color: #b52e36;
+  background: #fff8f7;
+  outline-color: #e8a3a5;
+}
+.awn-food .field-error {
+  margin: 5px 0 18px;
+  color: #a12521;
+  font-size: 14px;
+  font-weight: 500;
+}

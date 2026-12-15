@@ -1,5 +1,7 @@
+import { currentUser, home } from '../session'
 import React, { useState } from 'react'
-import { Link, useNavigate } from 'react-router'
+import { readProfile } from '../Profile'
+import { Link, Navigate, useNavigate } from 'react-router'
 import Navbar from '../Temp/Navbar'
 import './donations.css'
 
@@ -21,6 +23,7 @@ function Page({ children }) {
   return <div className="awn-food">
     <Navbar />
     <main dir="rtl" lang="ar">
+      <div className="storage-note"><bdi>{currentUser().email}</bdi></div>
       {children}
       <p className="storage-note">تُحفظ التبرعات وبيانات التواصل في هذا المتصفح فقط، ويمكن لأي شخص يستخدمه الاطلاع عليها.</p>
     </main>
@@ -36,25 +39,29 @@ export default function DonationsPage() {
   const navigate = useNavigate()
   const [error, setError] = useState('')
 
+  const profile = readProfile()
+  if (!profile) return <Navigate replace to="/profile" state={{ from: '/donations' }} />
+
   function submit(event) {
     event.preventDefault()
     const data = Object.fromEntries(new FormData(event.currentTarget))
     for (const field of Object.keys(data)) data[field] = data[field].trim()
-    if (!data.title || !data.donor || !data.area || !data.quantity || /^0+($|\s)/.test(data.quantity))
+    if (!data.title || !data.quantity || /^0+($|\s)/.test(data.quantity))
       return setError('أكمل البيانات وأدخل كمية أكبر من صفر.')
     if (data.expiry < today()) return setError('انتهت صلاحية الطعام.')
     try {
-      const donation = { ...data, id: crypto.randomUUID(), status: 'pending' }
+      const donation = { ...data, donor: profile.place, area: profile.address,
+        phone: profile.phone, owner: currentUser().email, id: crypto.randomUUID(), status: 'pending' }
       localStorage.setItem(key, JSON.stringify([donation, ...readDonations()]))
     } catch {
       return setError('تعذّر حفظ التبرع. تحقق من إعدادات التخزين في المتصفح.')
     }
-    navigate('/dashboard')
+    navigate(home(currentUser()))
   }
 
   return <Page>
     <form onSubmit={submit}>
-      <Link to="/dashboard">عرض التبرعات ←</Link>
+      <Link to={home(currentUser())}>عرض التبرعات ←</Link>
       <h1>إضافة تبرع جديد</h1>
       <label>العنوان<input required name="title" maxLength={100} placeholder="مثال: 20 وجبة أرز ودجاج" /></label>
       <label>نوع الأكل<select name="food">
@@ -62,15 +69,7 @@ export default function DonationsPage() {
           <option key={food}>{food}</option>)}
       </select></label>
       <label>الكمية<input required name="quantity" maxLength={50} placeholder="مثال: 20 وجبة" /></label>
-      <label>المنطقة<input required name="area" list="areas" maxLength={80} placeholder="مدينة نصر" /></label>
-      <datalist id="areas">
-        {['مدينة نصر', 'مصر الجديدة', 'المعادي', 'الدقي', 'الجيزة', 'التجمع الخامس'].map(area =>
-          <option key={area} value={area} />)}
-      </datalist>
       <label>صالح حتى<input required dir="ltr" type="date" name="expiry" min={today()} /></label>
-      <label>اسم المتبرع<input required name="donor" autoComplete="name" maxLength={80} /></label>
-      <label>رقم الموبايل<input required dir="ltr" type="tel" name="phone" autoComplete="tel"
-        pattern="01[0-9]{9}" title="أدخل 11 رقمًا تبدأ بـ 01" placeholder="01xxxxxxxxx" /></label>
       <label>وصف (اختياري)<textarea rows="3" name="description" maxLength={600} /></label>
       {error && <p role="alert">{error}</p>}
       <button>إضافة التبرع</button>
@@ -78,16 +77,21 @@ export default function DonationsPage() {
   </Page>
 }
 
-export function Dashboard() {
-  const [items, setItems] = useState(readDonations)
+export function Dashboard({ admin = false }) {
+  const user = currentUser()
+  function scoped(list) {
+    return admin && user.admin ? list : list?.filter(item => item.owner === user.email)
+  }
+  const [items, setItems] = useState(() => scoped(readDonations()))
   const [filter, setFilter] = useState('all')
   const [error, setError] = useState('')
 
   function changeStatus(id, status) {
+    if (!admin || !currentUser()?.admin) return
     try {
       const updated = readDonations().map(item => item.id === id ? { ...item, status } : item)
       localStorage.setItem(key, JSON.stringify(updated))
-      setItems(updated)
+      setItems(scoped(updated))
       setError('')
     } catch {
       setError('تعذّر حفظ الحالة. تحقق من إعدادات التخزين.')
@@ -98,7 +102,8 @@ export function Dashboard() {
   const visible = items.filter(item => filter === 'all' || item.status === filter)
   return <Page>
     <header>
-      <h1>لوحة التبرعات</h1>
+      <h1>{admin ? 'إدارة جميع التبرعات' : 'تبرعاتي'}</h1>
+      <Link to="/profile">ملفي الشخصي</Link>
       <Link className="add-food" to="/donations">+ إضافة تبرع جديد</Link>
     </header>
     <div className="food-filters">
@@ -112,12 +117,13 @@ export function Dashboard() {
     {visible.map(item => <article key={item.id}>
       <header>
         <h2>{item.title}</h2>
-        <select aria-label={'حالة ' + item.title} className={item.status} value={item.status}
+        {admin ? <select aria-label={'حالة ' + item.title} className={item.status} value={item.status}
           onChange={event => changeStatus(item.id, event.target.value)}>
           <option value="pending">{labels.pending}</option>
           <option value="pickedup">{labels.pickedup}</option>
-        </select>
+        </select> : <strong>{labels[item.status]}</strong>}
       </header>
+      {admin && <p>الحساب · <bdi>{item.owner || 'تبرع سابق بدون حساب'}</bdi></p>}
       <p>{item.food} · {item.quantity} · {item.area}</p>
       <p className={item.expiry < today() ? 'expired' : ''}>
         {item.expiry < today() ? 'انتهت الصلاحية في' : 'صالح حتى'} <bdi>{item.expiry}</bdi>
