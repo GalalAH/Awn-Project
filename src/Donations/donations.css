@@ -70,3 +70,5 @@
   font-size: 14px;
   font-weight: 500;
 }
+.food-filters label { flex: 1 1 175px; min-width: 0; }
+.food-filters label:first-child { flex-grow: 2; }

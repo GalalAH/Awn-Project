@@ -1,31 +1,19 @@
 import { mapLink } from '../MapPicker'
-import { currentUser, home } from '../session'
-import React, { useState } from 'react'
+import { currentUser, home, addDonation, getDonations, updateStatus } from '../session'
+import React, { useEffect, useState } from 'react'
 import { readProfile } from '../Profile'
 import { Link, Navigate, useNavigate } from 'react-router'
 import Navbar from '../Temp/Navbar'
 import './donations.css'
 
-const key = 'awn.food.v1'
-const labels = { all: 'الكل', pending: 'بانتظار الاستلام', pickedup: 'تم الاستلام' }
+const labels = { all: 'All donations', pending: 'Awaiting pickup', pickedup: 'Picked up' }
+const foods = { 'أكل مطبوخ': 'Cooked meals', 'خضار وفاكهة': 'Fruit and vegetables', 'مخبوزات': 'Baked goods', 'معلبات': 'Canned food', 'مواد غذائية جافة': 'Dry goods', 'أخرى': 'Other' }
 
-function readDonations() {
-  try {
-    const list = JSON.parse(localStorage.getItem(key) ?? '[]')
-    if (Array.isArray(list) && list.every(item => item && typeof item.id === 'string' &&
-      ['pending', 'pickedup'].includes(item.status))) return list
-  } catch {
-    // Keep existing records intact if storage is inaccessible or corrupted.
-  }
-  return null
-}
-
-function Page({ children }) {
+function Page({ children, english = false }) {
   return <div className="awn-food">
     <Navbar />
-    <main dir="rtl" lang="ar">
+    <main dir={english ? 'ltr' : 'rtl'} lang={english ? 'en' : 'ar'}>
       {children}
-      <p className="storage-note">تُحفظ التبرعات وبيانات التواصل في هذا المتصفح فقط، ويمكن لأي شخص يستخدمه الاطلاع عليها.</p>
     </main>
   </div>
 }
@@ -42,7 +30,7 @@ export default function DonationsPage() {
   const profile = readProfile()
   if (!profile) return <Navigate replace to="/profile" state={{ from: '/donations' }} />
 
-  function submit(event) {
+  async function submit(event) {
     event.preventDefault()
     const data = Object.fromEntries(new FormData(event.currentTarget))
     for (const field of Object.keys(data)) data[field] = data[field].trim()
@@ -50,11 +38,10 @@ export default function DonationsPage() {
       return setError('أكمل البيانات وأدخل كمية أكبر من صفر.')
     if (data.expiry < today()) return setError('انتهت صلاحية الطعام.')
     try {
-      const donation = { ...data, donor: profile.place, area: profile.address,
-        phone: profile.phone, point: profile.point, owner: currentUser().email, id: crypto.randomUUID(), status: 'pending' }
-      localStorage.setItem(key, JSON.stringify([donation, ...readDonations()]))
+      await addDonation({ ...data, donor: profile.place, area: profile.address,
+        phone: profile.phone, point: profile.point })
     } catch {
-      return setError('تعذّر حفظ التبرع. تحقق من إعدادات التخزين في المتصفح.')
+      return setError('تعذّر حفظ التبرع. تحقق من الاتصال وحاول مجددًا.')
     }
     navigate(home(currentUser()))
   }
@@ -78,57 +65,82 @@ export default function DonationsPage() {
 }
 
 export function Dashboard({ admin = false }) {
-  const user = currentUser()
-  function scoped(list) {
-    return admin && user.admin ? list : list?.filter(item => item.owner === user.email)
-  }
-  const [items, setItems] = useState(() => scoped(readDonations()))
+  const [items, setItems] = useState([])
+  const [loading, setLoading] = useState(true)
   const [filter, setFilter] = useState('all')
+  const [query, setQuery] = useState('')
+  const [food, setFood] = useState('')
+  const [expiry, setExpiry] = useState('')
   const [error, setError] = useState('')
+  const [saving, setSaving] = useState(false)
 
-  function changeStatus(id, status) {
-    if (!admin || !currentUser()?.admin) return
+  useEffect(() => {
+    let active = true
+    getDonations(admin).then(rows => {
+      if (active) setItems(rows)
+    }).catch(() => {
+      if (active) setError('Could not load donations. Refresh to try again.')
+    }).finally(() => { if (active) setLoading(false) })
+    return () => { active = false }
+  }, [admin])
+
+  async function changeStatus(id, status) {
+    setSaving(true)
     try {
-      const updated = readDonations().map(item => item.id === id ? { ...item, status } : item)
-      localStorage.setItem(key, JSON.stringify(updated))
-      setItems(scoped(updated))
+      await updateStatus(id, status)
+      setItems(rows => rows.map(item => item.id === id ? { ...item, status } : item))
       setError('')
     } catch {
-      setError('تعذّر حفظ الحالة. تحقق من إعدادات التخزين.')
+      setError('Could not save pickup status. Please try again.')
+    } finally {
+      setSaving(false)
     }
   }
 
-  if (!items) return <Page><p role="alert">تعذّر قراءة التبرعات المحفوظة.</p></Page>
-  const visible = items.filter(item => filter === 'all' || item.status === filter)
-  return <Page>
+  const matching = items.filter(item =>
+    (!food || food === item.food) && (!expiry || item.expiry <= expiry) &&
+    [item.title, item.area, item.donor, item.phone, item.owner].join(' ').toLowerCase().includes(query.trim().toLowerCase()))
+  const visible = matching.filter(item => filter === 'all' || item.status === filter)
+  return <Page english>
     <header>
-      <h1>{admin ? 'إدارة جميع التبرعات' : 'تبرعاتي'}</h1>
-      <Link className="add-food" to="/donations">+ إضافة تبرع جديد</Link>
+      <h1>{admin ? 'Donation management' : 'My donations'}</h1>
+      <Link className="add-food" to="/donations">+ Add donation</Link>
     </header>
+    <div className="food-filters">
+      <label>Search<input type="search" placeholder="Title, donor, email, phone or area" value={query} onChange={e => setQuery(e.target.value)} /></label>
+      <label>Food type<select value={food} onChange={e => setFood(e.target.value)}>
+        <option value="">All types</option>
+        {Object.entries(foods).map(([key, name]) => <option key={key} value={key}>{name}</option>)}
+      </select></label>
+      <label>Expires on or before<input type="date" value={expiry} onChange={e => setExpiry(e.target.value)} /></label>
+    </div>
     <div className="food-filters">
       {Object.entries(labels).map(([value, label]) =>
         <button key={value} aria-pressed={filter === value} onClick={() => setFilter(value)}>
-          {label} ({value === 'all' ? items.length : items.filter(item => item.status === value).length})
+          {label} ({value === 'all' ? matching.length : matching.filter(item => item.status === value).length})
         </button>)}
+      <button onClick={() => { setFilter('all'); setQuery(''); setFood(''); setExpiry('') }}>Clear filters</button>
     </div>
     {error && <p role="alert">{error}</p>}
-    {!visible.length && <p role="status">{items.length ? 'لا توجد تبرعات بهذه الحالة.' : 'لم تضف أي تبرعات بعد.'}</p>}
+
+    {loading && <p role="status">Loading donations…</p>}
+    {!loading && !error && !visible.length && <p role="status">{items.length ? 'No donations match these filters.' : 'No donations yet.'}</p>}
     {visible.map(item => <article key={item.id}>
       <header>
         <h2>{item.title}</h2>
-        {admin ? <select aria-label={'حالة ' + item.title} className={item.status} value={item.status}
+        {admin ? <select disabled={saving} aria-label={'Pickup status for ' + item.title} className={item.status} value={item.status}
           onChange={event => changeStatus(item.id, event.target.value)}>
           <option value="pending">{labels.pending}</option>
           <option value="pickedup">{labels.pickedup}</option>
         </select> : <strong>{labels[item.status]}</strong>}
       </header>
-      {admin && <p>الحساب · <bdi>{item.owner || 'تبرع سابق بدون حساب'}</bdi></p>}
-      <p>{item.food} · {item.quantity} · {item.area}</p>
+      {admin && <p>Account · <bdi>{item.owner || 'Unknown'}</bdi></p>}
+      <p>{foods[item.food] || item.food} · {item.quantity} · {item.area}</p>
       <p className={item.expiry < today() ? 'expired' : ''}>
-        {item.expiry < today() ? 'انتهت الصلاحية في' : 'صالح حتى'} <bdi>{item.expiry}</bdi>
+        {item.expiry < today() ? 'Expired on' : 'Expires on'} <bdi>{item.expiry}</bdi>
       </p>
       <p>{item.donor} · <bdi>{item.phone}</bdi></p>
-      {item.point && <a href={mapLink(item.point)} target="_blank" rel="noreferrer">عرض موقع الاستلام</a>}
+      {item.point && <a href={mapLink(item.point)} target="_blank" rel="noreferrer">View pickup location</a>}
       {item.description && <p>{item.description}</p>}
     </article>)}
   </Page>

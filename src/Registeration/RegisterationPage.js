@@ -1,6 +1,6 @@
 import React, { useState } from 'react'
 import { Link, Navigate, useLocation, useNavigate } from 'react-router'
-import { currentUser, home, signIn } from '../session'
+import { currentUser, home, signIn, strong } from '../session'
 import Navbar from '../Temp/Navbar'
 
 export function Protected({ children, admin = false }) {
@@ -28,7 +28,7 @@ export default function RegisterationPage() {
     }
     if (field.name === 'password') {
       if (!field.value) return 'أدخل كلمة المرور.'
-      if (field.value.length < 8) return 'يجب أن تتكوّن كلمة المرور من 8 أحرف على الأقل.'
+      if (register && !strong(field.value)) return 'استخدم 8 أحرف على الأقل تشمل حرفًا إنجليزيًا كبيرًا وآخر صغيرًا ورمزًا خاصًا مثل ! أو @.'
     }
     return ''
   }
@@ -56,13 +56,17 @@ export default function RegisterationPage() {
     setBusy(true)
     try {
       const ok = await signIn(data.get('email').trim().toLowerCase(), data.get('password'), register)
+      if (ok === 'confirm') {
+        setBusy(false)
+        return setError('تحقق من بريدك الإلكتروني لتأكيد الحساب ثم سجّل الدخول.')
+      }
       if (ok) {
         navigate(state?.from === '/donations' ? '/donations' : home(currentUser()), { replace: true })
         return
       }
       setError(register ? 'البريد مسجل بالفعل.' : 'البريد أو كلمة المرور غير صحيحة.')
     } catch {
-      setError('تعذّر الدخول. تأكد من استخدام اتصال آمن والسماح بالتخزين المحلي.')
+      setError('تعذّر الدخول. تحقق من بياناتك والاتصال وتأكيد بريدك الإلكتروني.')
     }
     setBusy(false)
   }
@@ -77,6 +81,7 @@ export default function RegisterationPage() {
           aria-invalid={!!errors.email} aria-describedby="email-error" />
         <div id="email-error" className="field-error" aria-live="polite">{errors.email}</div>
         <label htmlFor="password">كلمة المرور</label>
+        {register && <small>8 أحرف على الأقل مع حرف كبير وحرف صغير ورمز خاص مثل ! أو @</small>}
         <input id="password" dir="ltr" name="password" type="password" required minLength={8}
           autoComplete={register ? 'new-password' : 'current-password'}
           aria-invalid={!!errors.password} aria-describedby="password-error" />

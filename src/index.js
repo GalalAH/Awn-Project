@@ -1,3 +1,4 @@
+import { restore } from "./session"
 import Profile from './Profile'
 import DonationsPage, { Dashboard } from './Donations/DonationsPage';
 import ReactDOM from 'react-dom/client';
@@ -51,8 +52,8 @@ const router = createBrowserRouter(
 );
 
 const root = ReactDOM.createRoot(document.getElementById('root'));
-root.render(
+restore().then(() => root.render(
     <AllData>
         <RouterProvider router={router} />
     </AllData>
-);
+));
